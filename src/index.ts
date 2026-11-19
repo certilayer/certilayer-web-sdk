@@ -293,33 +293,38 @@ const sdk: CertiLayerSDK = {
   async stop(): Promise<void> {
     if (!_running) return;
     _running = false; // emit() stops accepting signals
+    try {
 
-    stopKeyboardCapture();
-    stopMouseCapture();
-    stopScrollCapture();
-    stopNavigationCapture();
+      stopKeyboardCapture();
+      stopMouseCapture();
+      stopScrollCapture();
+      stopNavigationCapture();
 
-    if (_flushTimer !== null) {
-      clearInterval(_flushTimer);
-      _flushTimer = null;
+      if (_flushTimer !== null) {
+        clearInterval(_flushTimer);
+        _flushTimer = null;
+      }
+
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHide);
+
+      if (_flushing) await _flushing;
+      await flush(true);
+
+      // Next start()/init() gets a brand-new session. Skip the reset if
+      // start() already ran again while we were flushing (React Strict Mode
+      // does stop() + init() back to back) — it must not wipe the new session.
+      if (!_running) {
+        clearStoredSessionId();
+        _sessionId = '';
+        _pending   = null;
+        _retryAt   = 0;
+      }
+      log('Stopped');
+    } finally {
+      // skip if start()/init() ran again while we were flushing (Strict Mode)
+      if (!_running) _userId = '';
     }
-
-    document.removeEventListener('visibilitychange', onVisibilityChange);
-    window.removeEventListener('pagehide', onPageHide);
-
-    if (_flushing) await _flushing;
-    await flush(true);
-
-    // Next start()/init() gets a brand-new session. Skip the reset if
-    // start() already ran again while we were flushing (React Strict Mode
-    // does stop() + init() back to back) — it must not wipe the new session.
-    if (!_running) {
-      clearStoredSessionId();
-      _sessionId = '';
-      _pending   = null;
-      _retryAt   = 0;
-    }
-    log('Stopped');
   },
 
   getSessionId(): string {
