@@ -11,8 +11,20 @@
 export interface CertiLayerConfig {
   apiKey:        string
   endpoint?:     string
+  /** How often (ms) buffered signals are flushed. @default 5000 */
   flushInterval?: number
+  /** Max signals per batch. @default 50 */
   batchSize?:    number
+  /** Min gap (ms) between size-triggered sends. @default 2000 */
+  minFlushIntervalMs?: number
+  /** Max signals held in memory. @default batchSize * 6 */
+  maxBufferSize?: number
+  /**
+   * Send an Idempotency-Key header so retried batches are de-duplicated.
+   * Requires `Idempotency-Key` in the gateway's CORS Access-Control-Allow-Headers.
+   * @default false
+   */
+  idempotency?:  boolean
   debug?:        boolean
 }
 
@@ -20,8 +32,16 @@ export interface CertiLayerConfig {
 export interface CertiLayerSDK {
   start(): void
   stop(): Promise<void>
+  /** Current session ID, or '' when no session is running. */
   getSessionId(): string
   flush(): Promise<void>
+  /**
+   * Tell CertiLayer which end user is signed in. Use an opaque, stable id
+   * from your own system (e.g. an internal user id), never an email or phone
+   * number. Held in memory only; call it after every page load once the user
+   * is known, and `setUserId(null)` on logout.
+   */
+  setUserId(id: string | null): void
 }
 
 /** A single captured behavioral signal */
@@ -73,4 +93,9 @@ export interface EventBatch {
   sdk_type:    'web'
   captured_at: string
   signals:     RawSignal[]
+  features:    number[]
+  /** Opaque end-user id set via setUserId(); omitted when not set. */
+  user_id?:    string
+  /** Hint only; the gateway validates it. */
+  device_class?: 'desktop' | 'mobile' | 'tablet' | 'unknown'
 }
