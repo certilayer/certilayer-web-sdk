@@ -26,6 +26,12 @@ export interface CertiLayerConfig {
    */
   idempotency?:  boolean
   debug?:        boolean
+  /**
+   * Print the CertiLayer banner to the browser console once per page load.
+   * Set to false to disable it.
+   * @default true
+   */
+  banner?:       boolean
 }
 
 /** Public SDK surface returned by init() */

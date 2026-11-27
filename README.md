@@ -133,6 +133,7 @@ interface CertiLayerConfig {
   maxBufferSize?: number
   idempotency?: boolean
   debug?: boolean
+  banner?: boolean
 }
 ```
 
@@ -146,6 +147,7 @@ interface CertiLayerConfig {
 | `maxBufferSize`      | `batchSize × 6`                 | Max signals held in memory; the oldest are dropped when full.         |
 | `idempotency`        | `false`                         | Send an `Idempotency-Key` header so retried batches are de-duplicated. Requires `Idempotency-Key` in the gateway's CORS `Access-Control-Allow-Headers`. |
 | `debug`              | `false`                         | Logs session lifecycle and delivery events to the console.            |
+| `banner`             | `true`                          | Prints the CertiLayer banner to the browser console once per page load. Set `false` to disable it. |
 
 ---
 

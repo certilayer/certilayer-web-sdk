@@ -14,6 +14,7 @@
 //     CertiLayer.init({ apiKey: 'certilayer_live_pk_xxx' }) // PUBLIC key only
 //   </script>
 
+import { printBanner } from './banner';
 import type { CertiLayerConfig, CertiLayerSDK, RawSignal, EventBatch } from './types';
 import {
   DEFAULT_ENDPOINT,
@@ -386,9 +387,13 @@ export function init(config: CertiLayerConfig): CertiLayerSDK {
     maxBufferSize:      config.maxBufferSize      ?? batchSize * BUFFER_CAPACITY_FACTOR,
     idempotency:        config.idempotency        ?? false,
     debug:              config.debug              ?? false,
+    banner:             config.banner             ?? true,
   };
 
   log('Initialized', { endpoint: _config.endpoint });
+
+  // Branded console banner: browser only, once per page load, opt out with banner: false
+  if (_config.banner) printBanner();
 
   // Auto-start
   sdk.start();

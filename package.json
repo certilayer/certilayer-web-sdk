@@ -1,6 +1,6 @@
 {
   "name": "@certilayer/web",
-  "version": "1.5.0",
+  "version": "1.5.1",
   "type": "module",
   "description": "CertiLayer Web SDK — passive behavioral biometrics < 20KB",
   "main": "dist/certilayer.cjs",
